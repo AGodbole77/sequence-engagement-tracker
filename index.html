@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sequence Engagement Tracker — Demo</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:#0F172A;min-height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0F172A;color:#CBD5E1;padding:28px 32px;min-height:100vh}
+  h1{font-size:22px;font-weight:600;color:#F1F5F9;letter-spacing:-.02em}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;gap:16px;flex-wrap:wrap}
+  .topbar-left p{font-size:13px;color:#64748B;margin-top:5px}
+  .btn-create{background:#FF7A59;color:#fff;border:none;border-radius:12px;padding:16px 32px;font-size:15px;font-weight:600;cursor:pointer;letter-spacing:-.01em;transition:background .15s,transform .1s;display:flex;align-items:center;gap:8px;box-shadow:0 0 0 3px rgba(255,122,89,.25)}
+  .btn-create:hover{background:#FF6040;box-shadow:0 0 0 5px rgba(255,122,89,.3)}
+  .btn-create:active{transform:scale(.97)}
+  .btn-icon{font-size:18px}
+
+  .kpi-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:24px}
+  .kpi{background:#1E293B;border:1px solid #334155;border-radius:14px;padding:18px 20px}
+  .kpi-label{font-size:11px;color:#64748B;text-transform:uppercase;letter-spacing:.07em;margin-bottom:9px}
+  .kpi-val{font-size:32px;font-weight:600;line-height:1;color:#F1F5F9}
+  .kpi-sub{font-size:12px;color:#475569;margin-top:6px}
+  .kv-orange{color:#FF7A59}
+  .kv-red{color:#F87171}
+  .kv-amber{color:#FB923C}
+
+  .hero{background:#1E293B;border:1px solid #FF7A59;border-radius:14px;padding:18px 22px;margin-bottom:18px;display:flex;align-items:center;gap:18px;cursor:pointer;transition:border-color .15s}
+  .hero:hover{border-color:#FF6040;background:#243044}
+  .hero-avatar{width:54px;height:54px;border-radius:50%;background:#4C1D95;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;color:#DDD6FE;flex-shrink:0}
+  .hero-body{flex:1;min-width:0}
+  .hero-name{font-size:17px;font-weight:600;color:#F1F5F9}
+  .hero-title{font-size:12px;color:#94A3B8;margin-top:3px}
+  .hero-company{font-size:13px;color:#A78BFA;font-weight:500;margin-top:3px}
+  .hero-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+  .hero-clicks{font-size:40px;font-weight:700;color:#FF7A59;line-height:1}
+  .hero-clabel{font-size:11px;color:#64748B;text-transform:uppercase;letter-spacing:.06em}
+  .hero-badge{background:rgba(255,122,89,.15);border:1px solid #FF7A59;color:#FF7A59;font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px;margin-top:2px}
+  .hero-hint{font-size:11px;color:#475569;margin-top:2px;font-style:italic}
+
+  .cluster-banner{background:#1E293B;border-left:3px solid #7C3AED;border-radius:0 14px 14px 0;border-top:1px solid #334155;border-right:1px solid #334155;border-bottom:1px solid #334155;padding:14px 18px;margin-bottom:24px}
+  .cluster-title{font-size:11px;font-weight:600;color:#A78BFA;text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}
+  .cluster-row{display:flex;flex-wrap:wrap;gap:10px}
+  .cluster-chip{background:#0F172A;border:1px solid #334155;border-radius:20px;padding:6px 14px;font-size:12px;color:#CBD5E1;display:flex;align-items:center;gap:8px}
+  .cluster-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .cluster-stat{font-size:11px;color:#7C3AED;font-weight:600}
+
+  .tabs{display:flex;border-bottom:1px solid #1E293B;margin-bottom:24px;gap:0}
+  .tab{background:none;border:none;border-bottom:2px solid transparent;padding:11px 20px;font-size:13px;cursor:pointer;color:#64748B;margin-bottom:-1px;font-weight:400;transition:color .15s;font-family:inherit}
+  .tab.active{color:#FF7A59;border-bottom-color:#FF7A59;font-weight:600}
+  .tab:hover{color:#94A3B8}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+  .panel{background:#1E293B;border:1px solid #334155;border-radius:14px;padding:18px 20px}
+  .panel-title{font-size:11px;font-weight:600;color:#64748B;text-transform:uppercase;letter-spacing:.07em;margin-bottom:16px}
+
+  .tier-row{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+  .tier-row:last-child{margin-bottom:0}
+  .tdot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+  .tname{font-size:13px;color:#CBD5E1;flex:1}
+  .tbar-bg{flex:2;height:5px;background:#0F172A;border-radius:3px;overflow:hidden}
+  .tbar{height:5px;border-radius:3px;transition:width .6s ease}
+  .tnum{font-size:14px;font-weight:600;min-width:44px;text-align:right}
+
+  .seq-item{margin-bottom:16px}
+  .seq-item:last-child{margin-bottom:0}
+  .seq-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+  .seq-name{font-size:12px;color:#CBD5E1;font-weight:500}
+  .seq-stat{font-size:12px;color:#475569}
+  .seq-bar-bg{height:8px;background:#0F172A;border-radius:4px;overflow:hidden;margin-bottom:4px}
+  .seq-bar{height:8px;border-radius:4px;transition:width .6s ease}
+  .seq-meta{font-size:11px;color:#475569}
+
+  .chart-panel{background:#1E293B;border:1px solid #334155;border-radius:14px;padding:18px 20px;margin-bottom:20px}
+  .section-label{font-size:11px;font-weight:600;color:#64748B;text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px}
+
+  .table-wrap{background:#1E293B;border:1px solid #334155;border-radius:14px;padding:18px 20px;margin-bottom:20px;overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12px;min-width:780px}
+  th{text-align:left;padding:8px 12px;font-size:11px;color:#475569;font-weight:600;border-bottom:1px solid #0F172A;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+  td{padding:10px 12px;border-bottom:1px solid #0F172A;color:#CBD5E1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;max-width:0}
+  tr:last-child td{border-bottom:none}
+  tr.hot-row td{background:rgba(248,113,113,.05)}
+  tr:hover td{background:#243044;cursor:pointer}
+  .col-name{width:15%}
+  .col-title{width:18%}
+  .col-company{width:16%}
+  .col-seq{width:10%}
+  .col-clicks{width:8%}
+  .col-date{width:9%}
+  .col-pri{width:10%}
+  .col-phone{width:14%}
+
+  .badge{display:inline-block;font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap}
+  .b-hot{background:#3B1515;color:#F87171;border:1px solid #7F1D1D}
+  .b-warm{background:#2D1E0A;color:#FB923C;border:1px solid #7C2D12}
+  .b-eng{background:#0F2A1A;color:#4ADE80;border:1px solid #14532D}
+  .b-task{background:#0F2A1A;color:#4ADE80;border:1px solid #14532D}
+  .b-watch{background:#2D1E0A;color:#FB923C;border:1px solid #7C2D12}
+
+  .seq-tag{display:inline-block;font-size:10px;padding:3px 9px;border-radius:20px;font-weight:600;white-space:nowrap}
+  .st-lattice{background:#2E1065;color:#A78BFA;border:1px solid #4C1D95}
+  .st-ma{background:#2A1208;color:#FB923C;border:1px solid #7C2D12}
+  .st-pro{background:#042F2E;color:#2DD4BF;border:1px solid #134E4A}
+
+  .cpill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px}
+  .cp-hot{background:#3B1515;color:#F87171;border:1px solid #7F1D1D}
+  .cp-warm{background:#2D1E0A;color:#FB923C;border:1px solid #7C2D12}
+  .cp-eng{background:#0F2A1A;color:#4ADE80;border:1px solid #14532D}
+
+  .avatar{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;vertical-align:middle;margin-right:8px}
+  .av-hot{background:#3B1515;color:#F87171}
+  .av-warm{background:#2D1E0A;color:#FB923C}
+  .av-eng{background:#0F2A1A;color:#4ADE80}
+
+  .phone-val{color:#A78BFA;font-size:11px}
+  .name-link{color:#94A3B8;text-decoration:none;font-size:12px}
+  .name-link:hover{color:#CBD5E1;text-decoration:underline}
+
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;align-items:center;justify-content:center;padding:20px}
+  .modal-overlay.open{display:flex}
+  .modal{background:#1E293B;border:1px solid #FF7A59;border-radius:16px;padding:24px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto}
+  .modal-header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .modal-avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;flex-shrink:0}
+  .modal-name{font-size:17px;font-weight:600;color:#F1F5F9}
+  .modal-subtitle{font-size:12px;color:#94A3B8;margin-top:2px}
+  .modal-badge{margin-left:auto;flex-shrink:0}
+  .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .modal-field{background:#0F172A;border-radius:10px;padding:12px 14px}
+  .modal-field-label{font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+  .modal-field-val{font-size:13px;color:#CBD5E1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .modal-objs{background:#0F172A;border-radius:10px;padding:14px;margin-bottom:16px}
+  .modal-objs-title{font-size:11px;color:#7C3AED;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+  .modal-obj-item{font-size:13px;color:#94A3B8;padding:5px 0;border-bottom:1px solid #1E293B;display:flex;gap:8px}
+  .modal-obj-item:last-child{border-bottom:none}
+  .modal-obj-num{color:#7C3AED;font-weight:600;flex-shrink:0}
+  .modal-btns{display:flex;gap:10px}
+  .modal-btn-call{flex:1;background:#FF7A59;color:#fff;border:none;border-radius:10px;padding:12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s}
+  .modal-btn-call:hover{background:#FF6040}
+  .modal-btn-hs{flex:1;background:#1E293B;color:#A78BFA;border:1px solid #4C1D95;border-radius:10px;padding:12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s}
+  .modal-btn-hs:hover{background:#2E1065}
+  .modal-btn-close{background:#0F172A;color:#64748B;border:1px solid #334155;border-radius:10px;padding:12px 18px;font-size:13px;cursor:pointer;font-family:inherit;transition:background .15s}
+  .modal-btn-close:hover{background:#1E293B;color:#94A3B8}
+
+  .toast{position:fixed;bottom:28px;right:28px;background:#1E293B;border:1px solid #4ADE80;border-radius:12px;padding:14px 20px;font-size:13px;color:#4ADE80;font-weight:600;z-index:2000;display:none;align-items:center;gap:10px;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+  .toast.show{display:flex}
+
+  @media(max-width:900px){
+    body{padding:16px}
+    .kpi-row{grid-template-columns:repeat(2,1fr)}
+    .two-col{grid-template-columns:1fr}
+    .topbar{flex-direction:column;align-items:flex-start}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <h1>Sequence engagement tracker <span style="display:inline-block;background:rgba(255,122,89,.15);border:1px solid #FF7A59;color:#FF7A59;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;vertical-align:middle;margin-left:8px;letter-spacing:.02em">Sample data</span></h1>
+    <p>Apr 16, 2026 &nbsp;·&nbsp; Ameet Godbole &nbsp;·&nbsp; 3 active sequences &nbsp;·&nbsp; 6,104 enrolled</p>
+  </div>
+  <button class="btn-create" onclick="showTaskConfirm()">
+    <span class="btn-icon">📞</span> Create call tasks for 7 hot contacts
+  </button>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="kpi-label">Total enrolled</div>
+    <div class="kpi-val">6,104</div>
+    <div class="kpi-sub">Across 3 sequences</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Contacts who clicked</div>
+    <div class="kpi-val kv-orange">1,424</div>
+    <div class="kpi-sub">23% of all enrolled</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Hot contacts (3+ clicks)</div>
+    <div class="kpi-val kv-red">7</div>
+    <div class="kpi-sub">Call tasks to create</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Top click count</div>
+    <div class="kpi-val kv-amber">10</div>
+    <div class="kpi-sub">Dana Whitfield · HRIS Sunset</div>
+  </div>
+</div>
+
+<div class="hero" onclick="openBrief(0)" title="Click to open call brief">
+  <div class="hero-avatar">DW</div>
+  <div class="hero-body">
+    <div class="hero-name">Dana Whitfield</div>
+    <div class="hero-title">Director, Workforce Operations</div>
+    <div class="hero-company">Meridian Capital Group</div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-clicks">10</div>
+    <div class="hero-clabel">clicks</div>
+    <div class="hero-badge">Highest engagement</div>
+    <div class="hero-hint">Click to open call brief</div>
+  </div>
+</div>
+
+<div class="cluster-banner">
+  <div class="cluster-title">Company clusters — multiple contacts engaged</div>
+  <div class="cluster-row">
+    <div class="cluster-chip"><div class="cluster-dot" style="background:#7C3AED"></div>Meridian Capital Group <span class="cluster-stat">2 contacts · 16 total clicks</span></div>
+    <div class="cluster-chip"><div class="cluster-dot" style="background:#0891B2"></div>Brightpath Health <span class="cluster-stat">3 contacts · 14 total clicks</span></div>
+    <div class="cluster-chip"><div class="cluster-dot" style="background:#059669"></div>Northgate Engineering <span class="cluster-stat">2 contacts · 7 total clicks</span></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('all',this)">All sequences</button>
+  <button class="tab" onclick="switchTab('seq1',this)">HRIS Sunset (1,389)</button>
+  <button class="tab" onclick="switchTab('seq2',this)">M&amp;A (2,200)</button>
+  <button class="tab" onclick="switchTab('seq3',this)">Prospecting (2,515)</button>
+</div>
+
+<div id="main"></div>
+
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalInner"></div>
+</div>
+
+<div class="toast" id="toast">✅ <span id="toastMsg">Tasks created!</span></div>
+
+<script>
+const PORTAL="00000000";
+const SEQ={
+  "seq1":{name:"HRIS Sunset — Outreach",short:"HRIS Sunset",total:1389,clicked:435,color:"#7C3AED",tagClass:"st-lattice"},
+  "seq2":{name:"M&A Activity — Outreach",short:"M&A",total:2200,clicked:848,color:"#FF7A59",tagClass:"st-ma"},
+  "seq3":{name:"Prospecting — Email Sequence",short:"Prospect",total:2515,clicked:141,color:"#0891B2",tagClass:"st-pro"}
+};
+
+const contacts=[
+  {id:"1001",first:"Dana",last:"Whitfield",title:"Director, Workforce Operations",company:"Meridian Capital Group",phone:"+1 (816) 555-0142",email:"dana.whitfield@meridiancap.com",seq:"seq1",clicks:10,lastClick:"Apr 16"},
+  {id:"1002",first:"Paul",last:"Brennan",title:"VP Compensation & Benefits",company:"Meridian Capital Group",phone:"+1 (816) 555-0118",email:"paul.brennan@meridiancap.com",seq:"seq1",clicks:6,lastClick:"Apr 16"},
+  {id:"1003",first:"Renee",last:"Park",title:"Human Resources Director",company:"Northgate Engineering",phone:"+1 (949) 555-0173",email:"rpark@northgate-eng.com",seq:"seq1",clicks:6,lastClick:"Apr 16"},
+  {id:"1004",first:"Olivia",last:"Tran",title:"Director of People Operations",company:"Brightpath Health",phone:"+1 (617) 555-0109",email:"olivia.tran@brightpathhealth.com",seq:"seq1",clicks:5,lastClick:"Apr 16"},
+  {id:"1005",first:"Diane",last:"Costa",title:"Chief Compliance Officer & General Counsel",company:"Brightpath Health",phone:"+1 (617) 555-0156",email:"diane.costa@brightpathhealth.com",seq:"seq1",clicks:5,lastClick:"Apr 16"},
+  {id:"1006",first:"Karen",last:"Wells",title:"Talent Acquisition Manager",company:"Brightpath Health",phone:"+1 (617) 555-0188",email:"karen.wells@brightpathhealth.com",seq:"seq1",clicks:4,lastClick:"Apr 16"},
+  {id:"1007",first:"Tracy",last:"Lowe",title:"VP Human Resource Business Partner",company:"Harbor Sports Group",phone:"+1 (718) 555-0124",email:"tlowe@harborsports.com",seq:"seq1",clicks:3,lastClick:"Apr 16"},
+  {id:"1008",first:"Maria",last:"Quinn",title:"Director, People Services",company:"Beacon Labs",phone:"—",email:"maria.quinn@beaconlabs.io",seq:"seq1",clicks:2,lastClick:"Apr 16"},
+  {id:"1009",first:"Susan",last:"Hale",title:"Exec Assistant, Global Head of Healthcare M&A",company:"Halstead Partners",phone:"+1 (212) 555-0131",email:"shale@halsteadpartners.com",seq:"seq2",clicks:2,lastClick:"Apr 14"},
+  {id:"1010",first:"Donna",last:"Pike",title:"Payroll Manager",company:"Unified Services Co",phone:"+1 (570) 555-0167",email:"dpike@unifiedservices.com",seq:"seq3",clicks:2,lastClick:"Apr 15"},
+  {id:"1011",first:"Gloria",last:"Reyes",title:"Regulatory Compliance Manager",company:"Lakeside Medical Center",phone:"+1 (773) 555-0115",email:"gloria.reyes@lakesidemed.org",seq:"seq1",clicks:1,lastClick:"Apr 16"},
+  {id:"1012",first:"Brooke",last:"Hayes",title:"Director, Human Resources",company:"Cedarwood",phone:"+1 (651) 555-0190",email:"bhayes@cedarwood.com",seq:"seq1",clicks:1,lastClick:"Apr 16"},
+  {id:"1013",first:"Nadia",last:"Brooks",title:"Chief Human Resources Officer",company:"Whitmore & Hale LLP",phone:"+1 (513) 555-0102",email:"nadia.brooks@whitmorehale.com",seq:"seq2",clicks:1,lastClick:"Apr 14"},
+  {id:"1014",first:"Joanne",last:"Russo",title:"SVP, Payroll Operations",company:"Crestline Equity",phone:"+1 (312) 555-0149",email:"jrusso@crestlineequity.com",seq:"seq2",clicks:1,lastClick:"Apr 14"},
+  {id:"1015",first:"Grace",last:"Linden",title:"Sr MD, CCO & Co-Head Legal/Compliance",company:"Summit Equity Partners",phone:"+1 (512) 555-0177",email:"glinden@summitequity.com",seq:"seq2",clicks:1,lastClick:"Apr 14"},
+  {id:"1016",first:"David",last:"Marsh",title:"EVP Corporate Development & Strategy",company:"TownClinic Health",phone:"+1 (312) 555-0163",email:"dmarsh@townclinic.com",seq:"seq2",clicks:1,lastClick:"Apr 14"},
+  {id:"1017",first:"Simone",last:"Keller",title:"HR Manager",company:"Northgate Engineering",phone:"+1 (949) 555-0185",email:"skeller@northgate-eng.com",seq:"seq3",clicks:1,lastClick:"Apr 16"},
+  {id:"1018",first:"Tammy",last:"Boyd",title:"Payroll Specialist",company:"FirstBridge Bank",phone:"+1 (703) 555-0120",email:"tammy.boyd@firstbridgebank.com",seq:"seq3",clicks:1,lastClick:"Apr 16"},
+  {id:"1019",first:"John",last:"Reed",title:"Sr Director Financial Planning & Analysis",company:"Helix Therapeutics",phone:"—",email:"jreed@helixtx.com",seq:"seq3",clicks:1,lastClick:"Apr 16"},
+  {id:"1020",first:"Claire",last:"Newton",title:"Human Resources Director",company:"PureLab Sciences",phone:"+1 (610) 555-0138",email:"claire.newton@purelabsci.com",seq:"seq3",clicks:1,lastClick:"Apr 15"}
+];
+
+function tier(c){return c.clicks>=3?"hot":c.clicks===2?"warm":"engaged"}
+function initials(c){return(c.first[0]+(c.last[0]||"")).toUpperCase()}
+function avClass(c){const t=tier(c);return t==="hot"?"av-hot":t==="warm"?"av-warm":"av-eng"}
+function cpClass(c){const t=tier(c);return t==="hot"?"cp-hot":t==="warm"?"cp-warm":"cp-eng"}
+function badgeClass(c){const t=tier(c);return t==="hot"?"b-hot":t==="warm"?"b-warm":"b-eng"}
+function tierLabel(c){const t=tier(c);return t==="hot"?"Hot":t==="warm"?"Warm":"Engaged"}
+function taskBadge(c){
+  const t=tier(c);
+  if(t==="hot") return '<span class="badge b-task">Create task</span>';
+  if(t==="warm") return '<span class="badge b-watch">Watch</span>';
+  return '<span style="color:#334155;font-size:11px">—</span>';
+}
+
+let chartInst=null;
+let _currentSeq="all";
+let _currentList=contacts;
+
+function currentList(){
+  return _currentSeq==="all"?contacts:contacts.filter(c=>c.seq===_currentSeq);
+}
+
+function showTaskConfirm(){
+  const hot=contacts.filter(c=>tier(c)==="hot");
+  const names=hot.map(c=>`${c.first} ${c.last}`).join(", ");
+  document.getElementById("modalInner").innerHTML=`
+    <div style="margin-bottom:18px">
+      <div style="font-size:17px;font-weight:600;color:#F1F5F9;margin-bottom:6px">Create call tasks</div>
+      <div style="font-size:13px;color:#94A3B8">The following ${hot.length} hot contacts will have CALL tasks created in HubSpot, assigned to Ameet Godbole:</div>
+    </div>
+    <div style="background:#0F172A;border-radius:10px;padding:14px;margin-bottom:18px">
+      ${hot.map(c=>`
+        <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #1E293B">
+          <div class="avatar ${avClass(c)}">${initials(c)}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;color:#F1F5F9;font-weight:500">${c.first} ${c.last}</div>
+            <div style="font-size:11px;color:#64748B">${c.company}</div>
+          </div>
+          <span class="cpill ${cpClass(c)}">${c.clicks>=3?"🔥 ":""}${c.clicks}</span>
+        </div>`).join("")}
+    </div>
+    <div class="modal-btns">
+      <button class="modal-btn-call" onclick="confirmTasks()">Confirm — create ${hot.length} tasks</button>
+      <button class="modal-btn-close" onclick="closeModal()">Cancel</button>
+    </div>`;
+  document.getElementById("modal").classList.add("open");
+}
+
+function confirmTasks(){
+  closeModal();
+  showToast("7 call tasks created in HubSpot — assigned to Ameet Godbole");
+}
+
+function showToast(msg){
+  const t=document.getElementById("toast");
+  document.getElementById("toastMsg").textContent=msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),4000);
+}
+
+function openBrief(idx){
+  const list=_currentList;
+  const c=list[idx];
+  if(!c) return;
+  const t=tier(c);
+  const objs=[
+    "They clicked "+c.clicks+"x — confirm what resonated and restate value",
+    "Identify or confirm the pain point (HRIS/Payroll transition?)",
+    "Book a discovery call or product demo this week"
+  ];
+  document.getElementById("modalInner").innerHTML=`
+    <div class="modal-header">
+      <div class="modal-avatar ${avClass(c)}">${initials(c)}</div>
+      <div style="flex:1;min-width:0">
+        <div class="modal-name">${c.first} ${c.last}</div>
+        <div class="modal-subtitle">${c.title} · ${c.company}</div>
+      </div>
+      <span class="badge ${badgeClass(c)} modal-badge">${tierLabel(c)} · ${c.clicks} clicks</span>
+    </div>
+    <div class="modal-grid">
+      <div class="modal-field"><div class="modal-field-label">Phone</div><div class="modal-field-val">${c.phone}</div></div>
+      <div class="modal-field"><div class="modal-field-label">Email</div><div class="modal-field-val" style="font-size:11px">${c.email}</div></div>
+      <div class="modal-field"><div class="modal-field-label">Sequence</div><div class="modal-field-val">${SEQ[c.seq].short}</div></div>
+      <div class="modal-field"><div class="modal-field-label">Last clicked</div><div class="modal-field-val">${c.lastClick}</div></div>
+    </div>
+    <div class="modal-objs">
+      <div class="modal-objs-title">Call objectives</div>
+      ${objs.map((o,i)=>`<div class="modal-obj-item"><span class="modal-obj-num">${i+1}.</span>${o}</div>`).join("")}
+    </div>
+    <div class="modal-btns">
+      <button class="modal-btn-call" onclick="closeModal();showToast('Task created for ${c.first} ${c.last}')">Create task for ${c.first}</button>
+      <a class="modal-btn-hs" href="https://app.hubspot.com/contacts/${PORTAL}/record/0-1/${c.id}" target="_blank">View in HubSpot ↗</a>
+      <button class="modal-btn-close" onclick="closeModal()">Close</button>
+    </div>`;
+  document.getElementById("modal").classList.add("open");
+}
+
+function closeModal(){
+  document.getElementById("modal").classList.remove("open");
+}
+
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+
+function switchTab(seq,el){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  el.classList.add("active");
+  _currentSeq=seq;
+  render(seq);
+}
+
+function render(seq){
+  const list=seq==="all"?contacts:contacts.filter(c=>c.seq===seq);
+  _currentList=list;
+  const sorted=[...list].sort((a,b)=>b.clicks-a.clicks);
+  const totalEnrolled=seq==="all"?6104:SEQ[seq].total;
+  const totalClicked=seq==="all"?1424:SEQ[seq].clicked;
+  const hot=list.filter(c=>tier(c)==="hot");
+  const warm=list.filter(c=>tier(c)==="warm");
+  const eng=list.filter(c=>tier(c)==="engaged");
+  const silent=totalEnrolled-totalClicked;
+  const top12=sorted.slice(0,12);
+
+  const seqBlock=seq==="all"
+    ?Object.entries(SEQ).map(([id,s])=>`
+      <div class="seq-item">
+        <div class="seq-top"><span class="seq-name">${s.name}</span><span class="seq-stat">${s.clicked.toLocaleString()} clicked</span></div>
+        <div class="seq-bar-bg"><div class="seq-bar" style="width:${Math.round(s.clicked/totalClicked*100)}%;background:${s.color}"></div></div>
+        <div class="seq-meta">${Math.round(s.clicked/s.total*100)}% engagement &nbsp;·&nbsp; ${s.total.toLocaleString()} enrolled</div>
+      </div>`).join("")
+    :`<div style="padding:4px 0">
+        <div style="font-size:30px;font-weight:700;color:#F1F5F9;line-height:1">${totalClicked.toLocaleString()}</div>
+        <div style="font-size:13px;color:#64748B;margin-top:5px">${Math.round(totalClicked/totalEnrolled*100)}% of ${totalEnrolled.toLocaleString()} enrolled clicked</div>
+        <div style="height:8px;background:#0F172A;border-radius:4px;overflow:hidden;margin-top:14px">
+          <div style="height:8px;border-radius:4px;background:${SEQ[seq].color};width:${Math.round(totalClicked/totalEnrolled*100)}%"></div>
+        </div>
+        <div style="margin-top:12px;font-size:12px;color:#94A3B8">${hot.length} hot &nbsp;·&nbsp; ${warm.length} warm &nbsp;·&nbsp; ${eng.length} engaged</div>
+      </div>`;
+
+  const hotTotal=seq==="all"?7:hot.length;
+  const warmTotal=seq==="all"?3:warm.length;
+  const engTotal=seq==="all"?10:eng.length;
+  const maxTier=Math.max(hotTotal,warmTotal,engTotal,1);
+
+  let html=`
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-title">Engagement tiers</div>
+      ${[
+        {label:"🔥 Hot — 3+ clicks",n:hotTotal,color:"#F87171"},
+        {label:"Warm — 2 clicks",n:warmTotal,color:"#FB923C"},
+        {label:"Engaged — 1 click",n:engTotal,color:"#4ADE80"},
+        {label:"Silent — no clicks",n:silent,color:"#334155"}
+      ].map(t=>`
+        <div class="tier-row">
+          <div class="tdot" style="background:${t.color}"></div>
+          <div class="tname">${t.label}</div>
+          <div class="tbar-bg"><div class="tbar" style="background:${t.color};width:${Math.min(Math.round(t.n/Math.max(maxTier,silent)*100),100)}%"></div></div>
+          <div class="tnum" style="color:${t.color}">${t.n.toLocaleString()}</div>
+        </div>`).join("")}
+    </div>
+    <div class="panel">
+      <div class="panel-title">By sequence</div>
+      ${seqBlock}
+    </div>
+  </div>
+
+  <div class="chart-panel">
+    <div class="section-label">Click activity — top contacts (click a bar to open call brief)</div>
+    <div style="position:relative;width:100%;height:${Math.max(top12.length*48+70,120)}px">
+      <canvas id="bc" role="img" aria-label="Horizontal bar chart showing top contacts by email click count. Dana Whitfield leads with 10 clicks.">${top12.map(c=>`${c.first} ${c.last}: ${c.clicks} clicks`).join(", ")}</canvas>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <div class="section-label">Contact call list — click any row to open call brief</div>
+    <table>
+      <thead><tr>
+        <th class="col-name">Name</th>
+        <th class="col-title">Title</th>
+        <th class="col-company">Company</th>
+        <th class="col-seq">Sequence</th>
+        <th class="col-clicks">Clicks</th>
+        <th class="col-date">Last click</th>
+        <th class="col-pri">Priority</th>
+        <th class="col-phone">Phone</th>
+      </tr></thead>
+      <tbody>
+        ${sorted.map((c,i)=>{
+          const t=tier(c);
+          const rowCls=t==="hot"?" class='hot-row'":"";
+          return `<tr${rowCls} onclick="openBrief(${i})">
+            <td>
+              <div style="display:flex;align-items:center">
+                <div class="avatar ${avClass(c)}">${initials(c)}</div>
+                <a class="name-link" href="https://app.hubspot.com/contacts/${PORTAL}/record/0-1/${c.id}" target="_blank" onclick="event.stopPropagation()">${c.first} ${c.last}</a>
+              </div>
+            </td>
+            <td title="${c.title}" style="color:#64748B">${c.title}</td>
+            <td title="${c.company}">${c.company}</td>
+            <td><span class="seq-tag ${SEQ[c.seq].tagClass}">${SEQ[c.seq].short}</span></td>
+            <td><span class="cpill ${cpClass(c)}">${c.clicks>=3?"🔥 ":""}${c.clicks}</span></td>
+            <td style="color:#475569">${c.lastClick}</td>
+            <td><span class="badge ${badgeClass(c)}">${tierLabel(c)}</span></td>
+            <td class="phone-val">${c.phone}</td>
+          </tr>`;
+        }).join("")}
+      </tbody>
+    </table>
+  </div>`;
+
+  document.getElementById("main").innerHTML=html;
+
+  if(chartInst){chartInst.destroy();chartInst=null;}
+  const ctx=document.getElementById("bc");
+  if(ctx&&top12.length){
+    chartInst=new Chart(ctx,{
+      type:"bar",
+      data:{
+        labels:top12.map(c=>`${c.first} ${c.last}`),
+        datasets:[{
+          label:"Clicks",
+          data:top12.map(c=>c.clicks),
+          backgroundColor:top12.map(c=>{
+            const t=tier(c);
+            return t==="hot"?"#F87171":t==="warm"?"#FB923C":"#4ADE80";
+          }),
+          borderRadius:6,
+          borderSkipped:false
+        }]
+      },
+      options:{
+        indexAxis:"y",
+        responsive:true,
+        maintainAspectRatio:false,
+        onClick:(e,els)=>{if(els.length)openBrief(els[0].index);},
+        plugins:{
+          legend:{display:false},
+          tooltip:{
+            backgroundColor:"#1E293B",
+            borderColor:"#334155",
+            borderWidth:1,
+            titleColor:"#F1F5F9",
+            bodyColor:"#94A3B8",
+            padding:10,
+            callbacks:{
+              label:ctx=>{
+                const c=top12[ctx.dataIndex];
+                return ` ${c.clicks} clicks · ${c.company} · ${SEQ[c.seq].short}`;
+              }
+            }
+          }
+        },
+        scales:{
+          x:{
+            beginAtZero:true,
+            max:Math.ceil((top12[0]?.clicks||10)*1.2),
+            ticks:{stepSize:1,color:"#475569",font:{size:11}},
+            grid:{color:"#1E293B"}
+          },
+          y:{
+            ticks:{color:"#94A3B8",font:{size:11}},
+            grid:{display:false}
+          }
+        }
+      }
+    });
+  }
+}
+
+render("all");
+</script>
+</body>
+</html>
